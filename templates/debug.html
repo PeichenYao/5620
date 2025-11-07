@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Debug - AI Ecommerce</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .debug-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .debug-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .chat-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-section, .output-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .input-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .parameter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .response-area {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .model-info {
+            background: #e2e3e5;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .nav-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .nav-link:hover {
+            background: #545b62;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                grid-template-columns: 1fr;
+            }
+
+            .parameter-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <a href="/" class="nav-link">← Back to Search</a>
+
+        <div class="debug-header">
+            <h1>🤖 LLM Debug Console</h1>
+            <p>Test the AI Language Model functionality</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="input-section">
+                <div class="section-title">📝 Input</div>
+
+                <div class="input-group">
+                    <label for="messageInput">Your Message:</label>
+                    <textarea
+                        id="messageInput"
+                        placeholder="Type your message here... e.g., 'What is Python programming?'"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="parameter-controls">
+                    <div class="input-group">
+                        <label for="temperatureInput">Temperature (0.0-1.0):</label>
+                        <input
+                            type="number"
+                            id="temperatureInput"
+                            min="0"
+                            max="1"
+                            step="0.1"
+                            value="0.7"
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label for="maxTokensInput">Max Tokens:</label>
+                        <input
+                            type="number"
+                            id="maxTokensInput"
+                            min="1"
+                            max="4096"
+                            value="1024"
+                        >
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button id="sendBtn" class="btn btn-primary">🚀 Send Message</button>
+                    <button id="clearBtn" class="btn btn-secondary">🗑️ Clear</button>
+                </div>
+
+                <div id="loadingIndicator" class="loading">
+                    <div class="spinner"></div>
+                    <p>Generating response...</p>
+                </div>
+
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+                <div id="successMessage" class="success-message" style="display: none;"></div>
+            </div>
+
+            <div class="output-section">
+                <div class="section-title">💬 AI Response</div>
+                <div id="responseArea" class="response-area">
+                    AI response will appear here...
+                </div>
+
+                <div id="modelInfo" class="model-info" style="display: none;">
+                    <strong>Model Info:</strong>
+                    <div id="modelDetails"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const debugApp = {
+            init() {
+                this.bindEvents();
+                this.loadExampleMessage();
+            },
+
+            bindEvents() {
+                document.getElementById('sendBtn').addEventListener('click', () => this.sendMessage());
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearChat());
+
+                // Enter key to send (Shift+Enter for new line)
+                document.getElementById('messageInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+            },
+
+            loadExampleMessage() {
+                const examples = [
+                    "What is Python programming and what is it used for?",
+                    "Explain machine learning in simple terms.",
+                    "What are the benefits of cloud computing?",
+                    "How does artificial intelligence work?",
+                    "What is the difference between frontend and backend development?"
+                ];
+
+                const randomExample = examples[Math.floor(Math.random() * examples.length)];
+                document.getElementById('messageInput').placeholder = `Type your message here... e.g., "${randomExample}"`;
+            },
+
+            async sendMessage() {
+                const messageInput = document.getElementById('messageInput');
+                const temperatureInput = document.getElementById('temperatureInput');
+                const maxTokensInput = document.getElementById('maxTokensInput');
+                const responseArea = document.getElementById('responseArea');
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                const sendBtn = document.getElementById('sendBtn');
+
+                const message = messageInput.value.trim();
+
+                if (!message) {
+                    this.showError('Please enter a message.');
+                    return;
+                }
+
+                // Validate inputs
+                const temperature = parseFloat(temperatureInput.value);
+                const maxTokens = parseInt(maxTokensInput.value);
+
+                if (isNaN(temperature) || temperature < 0 || temperature > 1) {
+                    this.showError('Temperature must be between 0 and 1.');
+                    return;
+                }
+
+                if (isNaN(maxTokens) || maxTokens < 1 || maxTokens > 4096) {
+                    this.showError('Max tokens must be between 1 and 4096.');
+                    return;
+                }
+
+                // Show loading
+                loadingIndicator.classList.add('active');
+                sendBtn.disabled = true;
+                this.hideMessages();
+                responseArea.textContent = 'Generating response...';
+
+                try {
+                    const response = await fetch('/api/llm', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            message: message,
+                            temperature: temperature,
+                            max_tokens: maxTokens
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        responseArea.textContent = data.response;
+                        this.showSuccess('Response generated successfully!');
+                        this.displayModelInfo(data.model_info);
+                    } else {
+                        throw new Error(data.message || 'Failed to generate response');
+                    }
+                } catch (error) {
+                    responseArea.textContent = `Error: ${error.message}`;
+                    this.showError(`Failed to get response: ${error.message}`);
+                } finally {
+                    loadingIndicator.classList.remove('active');
+                    sendBtn.disabled = false;
+                }
+            },
+
+            clearChat() {
+                document.getElementById('messageInput').value = '';
+                document.getElementById('responseArea').textContent = 'AI response will appear here...';
+                document.getElementById('modelInfo').style.display = 'none';
+                this.hideMessages();
+            },
+
+            showError(message) {
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            },
+
+            showSuccess(message) {
+                const successDiv = document.getElementById('successMessage');
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            },
+
+            hideMessages() {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            },
+
+            displayModelInfo(modelInfo) {
+                const modelInfoDiv = document.getElementById('modelInfo');
+                const modelDetailsDiv = document.getElementById('modelDetails');
+
+                modelDetailsDiv.innerHTML = `
+                    <div><strong>Model:</strong> ${modelInfo.model_name}</div>
+                    <div><strong>Temperature:</strong> ${modelInfo.temperature}</div>
+                    <div><strong>Max Tokens:</strong> ${modelInfo.max_tokens}</div>
+                    <div><strong>API Key Configured:</strong> ${modelInfo.api_key_configured ? 'Yes' : 'No'}</div>
+                `;
+
+                modelInfoDiv.style.display = 'block';
+            }
+        };
+
+        // Initialize the debug app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            debugApp.init();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Search</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- Survey Reminder Styles -->
+    <style>
+        .survey-reminder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            animation: slideInDown 0.5s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reminder-content {
+            display: flex;
+            align-items: center;
+            padding: 25px 30px;
+            gap: 20px;
+        }
+
+        .reminder-icon {
+            font-size: 2.5rem;
+            opacity: 0.9;
+            flex-shrink: 0;
+        }
+
+        .reminder-text {
+            flex: 1;
+        }
+
+        .reminder-text h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .reminder-text p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .reminder-actions {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .btn-reminder-primary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-reminder-primary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-reminder-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.8;
+        }
+
+        .btn-reminder-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            opacity: 1;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .reminder-content {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .reminder-actions {
+                flex-direction: column;
+                width: 100%;
+                max-width: 280px;
+            }
+
+            .btn-reminder-primary,
+            .btn-reminder-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .reminder-icon {
+                font-size: 2rem;
+            }
+        }
+
+        /* Alert Badge Styles */
+        .alert-badge {
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            min-width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 71, 87, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 71, 87, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <h1>AI Product Search</h1>
+                </div>
+
+                <div class="nav-menu">
+                    <!-- Navigation Links -->
+                    <div class="nav-links">
+                        <a href="/" class="nav-link active">Home</a>
+                        <a href="/profile" class="nav-link" id="profileLink" style="display: none;">Profile</a>
+                        <a href="/admin-panel" class="nav-link" id="adminPanelNavLink" style="display: none;">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M12 2L2 7L12 12L22 7L12 2Z"></path>
+                                <path d="M2 17L12 22L22 17"></path>
+                                <path d="M2 12L12 17L22 12"></path>
+                            </svg>
+                            Admin Panel
+                        </a>
+                        <a href="/dashboard" class="nav-link" id="dashboardNavLink" style="display: none;">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                            Dashboard
+                            <span class="alert-badge" id="dashboardAlertBadge" style="display: none;">0</span>
+                        </a>
+                        <a href="#" class="nav-link" id="messagesNavLink" style="display: none;" onclick="openMerchantChatList()">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            Messages
+                        </a>
+                    </div>
+
+                    <!-- User Authentication Section -->
+                    <div class="nav-auth" id="navAuth">
+                        <!-- Loading state -->
+                        <div class="auth-loading" id="authLoading">
+                            <div class="spinner-small"></div>
+                        </div>
+
+                        <!-- Not logged in state -->
+                        <div class="auth-buttons" id="authButtons">
+                            <a href="/login" class="btn btn-outline btn-sm">Login</a>
+                            <a href="/register" class="btn btn-primary btn-sm">Register</a>
+                        </div>
+
+                        <!-- Logged in state -->
+                        <div class="user-menu" id="userMenu" style="display: none;">
+                            <div class="user-info">
+                                <span class="user-name" id="userName">User</span>
+                                <span class="user-type" id="userType">customer</span>
+                            </div>
+                            <div class="user-dropdown">
+                                <button class="dropdown-toggle" id="dropdownToggle">
+                                    <svg class="user-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </button>
+                                <div class="dropdown-menu" id="dropdownMenu">
+                                    <a href="/profile" class="dropdown-item">
+                                        <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                        Profile
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <button class="dropdown-item logout-btn" id="logoutBtn">
+                                        <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                            <polyline points="16 17 21 12 16 7"></polyline>
+                                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                                        </svg>
+                                        Logout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <header>
+            <h1>Find the best products using natural language search</h1>
+            <p>Describe what you're looking for and let AI find the perfect match for you</p>
+        </header>
+
+        <!-- Survey Reminder Banner -->
+        <div id="surveyReminder" class="survey-reminder" style="display: none;">
+            <div class="reminder-content">
+                <div class="reminder-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="reminder-text">
+                    <h3>Complete Your Profile</h3>
+                    <p>Help us provide better product recommendations by completing a quick survey about your preferences.</p>
+                </div>
+                <div class="reminder-actions">
+                    <button onclick="goToSurvey()" class="btn-reminder-primary">
+                        <i class="fas fa-star"></i> Complete Survey
+                    </button>
+                    <button onclick="dismissSurveyReminder()" class="btn-reminder-secondary">
+                        <i class="fas fa-times"></i> Maybe Later
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <main class="main-container">
+            <!-- Main Content Area -->
+            <div class="main-content">
+                <div class="search-container">
+                <form id="searchForm" class="search-form">
+                    <div class="search-input-group">
+                        <input
+                            type="text"
+                            id="searchInput"
+                            name="query"
+                            placeholder="Describe what you're looking for... (e.g., 'I need a lightweight laptop for work under $1000')"
+                            class="search-input"
+                            required
+                        >
+                        <input
+                            type="file"
+                            id="imageInput"
+                            accept="image/*"
+                            style="display: none;"
+                        >
+                        <button type="button" class="image-button" id="imageButton" title="Search with image">
+                            <svg class="image-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </button>
+                        <button type="submit" class="search-button" id="searchButton">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            AI Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Side Recommendation Button -->
+            <div class="right-recommendation">
+                <button class="right-recommend-btn" id="rightRecommendButton" title="Get AI Recommendations">
+                    <i class="fas fa-star"></i>
+                </button>
+                <div class="right-recommend-tooltip">
+                    Get AI Recommendations
+                </div>
+            </div>
+
+            <div id="loadingSpinner" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Searching...</p>
+            </div>
+
+            <!-- Random Products Button -->
+            <div class="random-products-trigger">
+                <button class="btn-random-products-popup" id="showRandomProductsPopupBtn" onclick="showRandomProductsModal()">
+                    <i class="fas fa-gift"></i>
+                    <span>Discover Random Products</span>
+                </button>
+                <p class="random-products-description">
+                    Click to explore 8 handpicked products just for you!
+                </p>
+            </div>
+
+            <div id="searchResults" class="search-results hidden">
+                <div class="results-header">
+                    <h2 id="resultsTitle">Search Results</h2>
+                    <div id="searchMeta" class="search-meta hidden">
+                        <span id="searchStrategy"></span>
+                        <div id="keyFactors" class="key-factors"></div>
+                    </div>
+                </div>
+                <div id="resultsList" class="results-list"></div>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden"></div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 Product Search. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Recommendation Modal -->
+    <div id="recommendationModal" class="recommendation-modal">
+        <div class="recommendation-modal-content">
+            <div class="recommendation-modal-header">
+                <h3><i class="fas fa-star"></i> AI Recommendations For You</h3>
+                <button class="recommendation-modal-close" onclick="closeRecommendationModal()">&times;</button>
+            </div>
+            <div class="recommendation-modal-body" id="recommendationModalBody">
+                <div class="recommendation-loading">
+                    <div class="recommendation-spinner"></div>
+                    <p>Getting your personalized recommendations...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Random Products Modal -->
+    <div id="randomProductsModal" class="random-products-modal">
+        <div class="random-products-modal-content">
+            <div class="random-products-modal-header">
+                <h3><i class="fas fa-gift"></i> Discover Random Products</h3>
+                <button class="random-products-modal-close" onclick="closeRandomProductsModal()">&times;</button>
+            </div>
+            <div class="random-products-modal-body" id="randomProductsModalBody">
+                <div class="random-products-loading">
+                    <div class="random-products-spinner"></div>
+                    <p>Finding amazing products for you...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Merchant Chat List Modal -->
+    <div id="merchantChatListModal" class="chat-list-modal">
+        <div class="chat-list-modal-content">
+            <div class="chat-list-header">
+                <h3>📬 Messages</h3>
+                <button class="close-btn" onclick="closeMerchantChatList()">&times;</button>
+            </div>
+            <div class="chat-list-body">
+                <div class="chat-list-loading" id="chatListLoading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading conversations...</p>
+                </div>
+                <div class="chat-list-container" id="chatListContainer" style="display: none;">
+                    <!-- Conversations will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Window Modal -->
+    <div id="chatWindowModal" class="chat-window-modal">
+        <div class="chat-window-content">
+            <div class="chat-window-header">
+                <div class="chat-window-info">
+                    <h3 id="chatWindowTitle">Chat</h3>
+                    <span id="chatWindowProduct" class="chat-window-product"></span>
+                </div>
+                <button class="chat-window-close" onclick="closeChatWindow()">&times;</button>
+            </div>
+            <div class="chat-window-messages" id="chatWindowMessages">
+                <!-- Messages will be loaded here -->
+            </div>
+            <div class="chat-window-actions">
+                <button class="received-btn" onclick="markAsReceived()">
+                    ✓ Mark as Received
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation and User Authentication Management
+        class NavigationManager {
+            constructor() {
+                this.currentUser = null;
+                this.init();
+            }
+
+            async init() {
+                // Wait for DOM to be ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => this.setupNavigation());
+                } else {
+                    this.setupNavigation();
+                }
+            }
+
+            setupNavigation() {
+                // Setup dropdown toggle
+                const dropdownToggle = document.getElementById('dropdownToggle');
+                const dropdownMenu = document.getElementById('dropdownMenu');
+
+                if (dropdownToggle && dropdownMenu) {
+                    dropdownToggle.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        dropdownMenu.classList.toggle('show');
+                    });
+
+                    // Close dropdown when clicking outside
+                    document.addEventListener('click', () => {
+                        dropdownMenu.classList.remove('show');
+                    });
+
+                    dropdownMenu.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                    });
+                }
+
+                // Setup logout button
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', () => this.handleLogout());
+                }
+
+                // Check user authentication status
+                this.checkAuthStatus();
+            }
+
+            async checkAuthStatus() {
+                const authLoading = document.getElementById('authLoading');
+                const authButtons = document.getElementById('authButtons');
+                const userMenu = document.getElementById('userMenu');
+
+                // Show loading state
+                if (authLoading) authLoading.style.display = 'block';
+                if (authButtons) authButtons.style.display = 'none';
+                if (userMenu) userMenu.style.display = 'none';
+
+                try {
+                    const response = await fetch('/api/me');
+                    const data = await response.json();
+
+                    if (data.success && data.user) {
+                        this.showUserMenu(data.user);
+                    } else {
+                        this.showAuthButtons();
+                    }
+                } catch (error) {
+                    console.error('Error checking auth status:', error);
+                    this.showAuthButtons();
+                }
+            }
+
+            showUserMenu(user) {
+                const authLoading = document.getElementById('authLoading');
+                const authButtons = document.getElementById('authButtons');
+                const userMenu = document.getElementById('userMenu');
+                const userName = document.getElementById('userName');
+                const userType = document.getElementById('userType');
+                const profileLink = document.getElementById('profileLink');
+
+                // Hide loading and auth buttons
+                if (authLoading) authLoading.style.display = 'none';
+                if (authButtons) authButtons.style.display = 'none';
+
+                // Update user info
+                if (userName) userName.textContent = user.username;
+                if (userType) {
+                    userType.textContent = user.user_type;
+                    userType.className = `user-type ${user.user_type}`;
+                }
+
+                // Show profile link
+                if (profileLink) profileLink.style.display = 'block';
+
+                // Show admin panel link in navbar for merchants
+                const adminPanelNavLink = document.getElementById('adminPanelNavLink');
+                if (adminPanelNavLink && user.user_type === 'merchant') {
+                    adminPanelNavLink.style.display = 'flex';
+                }
+                // Show dashboard link in navbar for admin users
+                const dashboardNavLink = document.getElementById('dashboardNavLink');
+                if (dashboardNavLink && user.user_type === 'admin') {
+                    dashboardNavLink.style.display = 'flex';
+                    // Load pending alerts count
+                    loadDashboardAlertsCount();
+                }
+
+                // Show messages link in navbar for all logged-in users
+                const messagesNavLink = document.getElementById('messagesNavLink');
+                if (messagesNavLink) {
+                    messagesNavLink.style.display = 'flex';
+
+                    // Add click event listener to remove highlight when clicked
+                    messagesNavLink.addEventListener('click', () => {
+                        console.log('Messages link clicked - removing highlight');
+                        this.removeMessagesHighlight();
+
+                        // Also clear notifications on backend if merchant
+                        if (this.currentUser && this.currentUser.user_type === 'merchant') {
+                            this.clearMerchantNotifications().catch(error => {
+                                console.warn('Failed to clear notifications on click:', error);
+                            });
+                        }
+                    });
+                }
+
+                // Show user menu
+                if (userMenu) userMenu.style.display = 'flex';
+
+                this.currentUser = user;
+
+                // Check merchant notifications for human agent requests
+                if (user.user_type === 'merchant') {
+                    this.checkMerchantNotifications();
+                    // Set up periodic notification checks
+                    setInterval(() => this.checkMerchantNotifications(), 30000); // Check every 30 seconds
+                }
+            }
+
+            showAuthButtons() {
+                const authLoading = document.getElementById('authLoading');
+                const authButtons = document.getElementById('authButtons');
+                const userMenu = document.getElementById('userMenu');
+                const profileLink = document.getElementById('profileLink');
+
+                // Hide loading and user menu
+                if (authLoading) authLoading.style.display = 'none';
+                if (userMenu) userMenu.style.display = 'none';
+
+                // Hide profile link
+                if (profileLink) profileLink.style.display = 'none';
+
+                // Hide admin panel and messages links
+                const adminPanelNavLink = document.getElementById('adminPanelNavLink');
+                if (adminPanelNavLink) adminPanelNavLink.style.display = 'none';
+
+                const messagesNavLink = document.getElementById('messagesNavLink');
+                if (messagesNavLink) messagesNavLink.style.display = 'none';
+
+                // Show auth buttons
+                if (authButtons) authButtons.style.display = 'flex';
+
+                this.currentUser = null;
+            }
+
+            async checkMerchantNotifications() {
+                try {
+                    const response = await fetch('/api/merchant/notifications');
+                    const data = await response.json();
+
+                    if (data.success && data.notifications.has_notifications) {
+                        this.highlightMessagesLink(data.notifications);
+                    } else {
+                        this.removeMessagesHighlight();
+                    }
+                } catch (error) {
+                    console.error('Error checking merchant notifications:', error);
+                }
+            }
+
+            highlightMessagesLink(notifications) {
+                const messagesNavLink = document.getElementById('messagesNavLink');
+                if (!messagesNavLink) return;
+
+                // Add notification badge
+                let badge = messagesNavLink.querySelector('.notification-badge');
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'notification-badge';
+                    messagesNavLink.appendChild(badge);
+                }
+
+                // Update badge count
+                const totalNotifications = notifications.pending_tickets + notifications.recent_messages;
+                if (totalNotifications > 0) {
+                    badge.textContent = totalNotifications;
+                    badge.style.display = 'block';
+
+                    // Add pulsing/blinking animation
+                    messagesNavLink.classList.add('has-notifications');
+
+                    // Special emphasis for human agent requests
+                    if (notifications.pending_tickets > 0) {
+                        messagesNavLink.classList.add('urgent-requests');
+                    }
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            removeMessagesHighlight() {
+                const messagesNavLink = document.getElementById('messagesNavLink');
+                if (!messagesNavLink) return;
+
+                // Remove notification badge
+                const badge = messagesNavLink.querySelector('.notification-badge');
+                if (badge) {
+                    badge.style.display = 'none';
+                }
+
+                // Remove animation classes
+                messagesNavLink.classList.remove('has-notifications', 'urgent-requests');
+            }
+
+            // Clear merchant notifications on backend
+            async clearMerchantNotifications() {
+                try {
+                    const response = await fetch('/api/merchant/notifications/clear', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        // Remove local notification highlights
+                        removeMessagesHighlight();
+                    }
+                } catch (error) {
+                    console.error('Error clearing notifications:', error);
+                    // Still remove local highlights even if backend call fails
+                    removeMessagesHighlight();
+                }
+            }
+
+            async handleLogout() {
+                try {
+                    const response = await fetch('/api/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // Show logged out message
+                        this.showMessage('Logged out successfully!', 'success');
+
+                        // Update UI to show auth buttons
+                        setTimeout(() => {
+                            this.showAuthButtons();
+                            // Optionally redirect to home page
+                            window.location.href = '/';
+                        }, 1000);
+                    } else {
+                        this.showMessage('Logout failed. Please try again.', 'error');
+                    }
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    this.showMessage('Network error. Please try again.', 'error');
+                }
+            }
+
+            showMessage(message, type) {
+                // Create a temporary message element
+                const messageEl = document.createElement('div');
+                messageEl.className = `auth-message ${type}`;
+                messageEl.textContent = message;
+                messageEl.style.cssText = `
+                    position: fixed;
+                    top: 80px;
+                    right: 20px;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    font-weight: 500;
+                    z-index: 1000;
+                    opacity: 0;
+                    transform: translateY(-20px);
+                    transition: all 0.3s ease;
+                `;
+
+                if (type === 'success') {
+                    messageEl.style.backgroundColor = '#d4edda';
+                    messageEl.style.color = '#155724';
+                    messageEl.style.border = '1px solid #c3e6cb';
+                } else {
+                    messageEl.style.backgroundColor = '#f8d7da';
+                    messageEl.style.color = '#721c24';
+                    messageEl.style.border = '1px solid #f5c6cb';
+                }
+
+                document.body.appendChild(messageEl);
+
+                // Animate in
+                setTimeout(() => {
+                    messageEl.style.opacity = '1';
+                    messageEl.style.transform = 'translateY(0)';
+                }, 100);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    messageEl.style.opacity = '0';
+                    messageEl.style.transform = 'translateY(-20px)';
+                    setTimeout(() => {
+                        document.body.removeChild(messageEl);
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize navigation manager
+        window.navManager = new NavigationManager();
+
+        // Global chat context
+        let currentChatContext = null;
+
+        // Page load state tracking for delivery detection
+        let isFirstMessageAfterPageLoad = true;
+
+        // Merchant Chat Functions
+        async function openMerchantChatList() {
+            try {
+                console.log('Opening merchant chat list...');
+                const modal = document.getElementById('merchantChatListModal');
+                if (!modal) {
+                    console.error('Modal not found');
+                    return;
+                }
+                modal.style.display = 'block';
+                console.log('Modal displayed');
+
+                // Clear notifications when opening messages
+                try {
+                    await navManager.clearMerchantNotifications();
+                    console.log('Notifications cleared');
+                } catch (error) {
+                    console.warn('Failed to clear notifications:', error);
+                }
+
+                // Load conversations with a small delay to ensure DOM is ready
+                setTimeout(async () => {
+                    try {
+                        console.log('Loading conversations...');
+                        await loadConversations();
+                        console.log('Conversations loaded successfully');
+                    } catch (error) {
+                        console.error('Error loading conversations:', error);
+                    }
+                }, 100);
+
+            } catch (error) {
+                console.error('Error in openMerchantChatList:', error);
+            }
+        }
+
+        // Close merchant chat list
+        function closeMerchantChatList() {
+            const modal = document.getElementById('merchantChatListModal');
+            modal.style.display = 'none';
+        }
+
+        // Load conversations for merchant
+        async function loadConversations() {
+            const loading = document.getElementById('chatListLoading');
+            const container = document.getElementById('chatListContainer');
+
+            try {
+                console.log('Starting loadConversations...');
+
+                if (!loading || !container) {
+                    throw new Error('Required DOM elements not found');
+                }
+
+                loading.style.display = 'block';
+                container.style.display = 'none';
+                console.log('Loading state set');
+
+                const response = await fetch('/api/chat/conversations');
+                console.log('API response received:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('Data parsed:', data);
+
+                if (data.success) {
+                    displayConversations(data.conversations);
+                    console.log('Conversations displayed successfully');
+                } else {
+                    container.innerHTML = '<p class="text-muted">No conversations found</p>';
+                    console.log('No conversations found');
+                }
+            } catch (error) {
+                console.error('Error loading conversations:', error);
+                if (container) {
+                    container.innerHTML = '<p class="text-danger">Error loading conversations: ' + error.message + '</p>';
+                }
+            } finally {
+                if (loading) loading.style.display = 'none';
+                if (container) container.style.display = 'block';
+                console.log('LoadConversations completed');
+            }
+        }
+
+        // Display conversations in the modal
+        function displayConversations(conversations) {
+            const container = document.getElementById('chatListContainer');
+
+            if (!conversations || conversations.length === 0) {
+                container.innerHTML = '<p class="text-muted">No conversations found</p>';
+                return;
+            }
+
+            const conversationsHtml = conversations.map(conv => {
+                // Check if message is from other user and within 5 minutes
+                const isRecentUnread = isRecentUnreadMessage(conv);
+                const recentClass = isRecentUnread ? 'recent-unread' : '';
+
+                return `
+                    <div class="chat-list-item ${recentClass}" onclick="openChat(${conv.conversation_id}, '${conv.other_user_name}', ${conv.other_user_id}, ${conv.product_id || 'null'})">
+                        <div class="chat-list-item-header">
+                            <strong>${conv.other_user_name}</strong>
+                            <span class="chat-list-item-time">${formatTime(conv.last_message_time)}</span>
+                        </div>
+                        <div class="chat-list-item-preview">
+                            ${conv.last_message}
+                        </div>
+                        ${conv.unread_count > 0 ? `<span class="unread-badge">${conv.unread_count}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = conversationsHtml;
+        }
+
+        // Check if message is recent and unread
+        function isRecentUnreadMessage(conv) {
+            const messageTime = new Date(conv.last_message_time);
+            const now = new Date();
+            const diffMs = now - messageTime;
+            const diffMins = Math.floor(diffMs / 60000);
+
+            // Check if within 5 minutes and sent by other user
+            return diffMins <= 5 && conv.last_message_sender !== navManager.currentUser?.id;
+        }
+
+        // Format time for display
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Open specific chat window
+        function openChat(conversationId, otherUserName, otherUserId, productId) {
+            // Store chat context
+            currentChatContext = {
+                conversationId: conversationId,
+                otherUserId: otherUserId,
+                otherUserName: otherUserName,
+                productId: productId
+            };
+
+            // Close the conversation list
+            closeMerchantChatList();
+
+            // Setup chat window
+            setupChatWindow(otherUserName, productId);
+
+            // Load messages (include product_id)
+            loadChatMessages(otherUserId, productId);
+
+            // Show chat window
+            const modal = document.getElementById('chatWindowModal');
+            modal.style.display = 'block';
+
+            // Mark messages as read (optional enhancement)
+            markMessagesAsRead(otherUserId);
+        }
+
+        // Setup chat window header
+        function setupChatWindow(otherUserName, productId) {
+            const titleElement = document.getElementById('chatWindowTitle');
+            const productElement = document.getElementById('chatWindowProduct');
+
+            titleElement.textContent = `Chat with ${otherUserName}`;
+
+            if (productId) {
+                // Get product name if productId is provided
+                fetch(`/api/products/${productId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            productElement.textContent = `Product: ${data.product.name}`;
+                        } else {
+                            productElement.textContent = '';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching product:', error);
+                        productElement.textContent = '';
+                    });
+            } else {
+                productElement.textContent = '';
+            }
+        }
+
+        // Load chat messages
+        async function loadChatMessages(otherUserId, productId = null) {
+            const messagesContainer = document.getElementById('chatWindowMessages');
+
+            // Debug logging
+            console.log('🔍 DEBUG: loadChatMessages called with otherUserId:', otherUserId, 'productId:', productId);
+
+            try {
+                let url = `/api/chat/messages/${otherUserId}`;
+                if (productId) {
+                    url += `?product_id=${productId}`;
+                }
+
+                console.log('🔍 DEBUG: Fetching messages from:', url);
+
+                const response = await fetch(url);
+                console.log('🔍 DEBUG: API response status:', response.status);
+
+                const data = await response.json();
+                console.log('🔍 DEBUG: API response data:', data);
+
+                if (data.success) {
+                    console.log('🔍 DEBUG: Successfully loaded', data.messages?.length || 0, 'messages');
+                    displayChatMessages(data.messages);
+                } else {
+                    console.log('🔍 DEBUG: API returned unsuccessful response:', data);
+                    messagesContainer.innerHTML = '<p class="text-muted">No messages yet</p>';
+                }
+            } catch (error) {
+                console.error('❌ ERROR: Error loading messages:', error);
+                messagesContainer.innerHTML = '<p class="text-danger">Error loading messages. Please try again.</p>';
+            }
+        }
+
+        // Display chat messages
+        function displayChatMessages(messages) {
+            const messagesContainer = document.getElementById('chatWindowMessages');
+
+            // Debug logging
+            console.log('🔍 DEBUG: displayChatMessages called with', messages?.length || 0, 'messages');
+            console.log('🔍 DEBUG: Current user:', navManager.currentUser);
+
+            if (!messages || messages.length === 0) {
+                messagesContainer.innerHTML = '<p class="text-muted">No messages yet. Start the conversation!</p>';
+                return;
+            }
+
+            console.log('🔍 DEBUG: Processing messages:', messages.map(msg => ({
+                id: msg.id,
+                sender_id: msg.sender_id,
+                receiver_id: msg.receiver_id,
+                message_text: msg.message_text?.substring(0, 50) + '...'
+            })));
+
+            const messagesHtml = messages.map(msg => {
+                // Fix: Properly check if current user is the sender
+                const currentUserId = navManager.currentUser?.user_id || navManager.currentUser?.id;
+                const isSent = msg.sender_id == currentUserId; // Use loose comparison to handle string/number differences
+
+                console.log(`🔍 DEBUG: Message ${msg.id} - Sender: ${msg.sender_id}, Current: ${currentUserId}, IsSent: ${isSent}`);
+
+                const messageClass = isSent ? 'chat-message-sent' : 'chat-message-received';
+                const bubbleClass = isSent ? 'chat-bubble-sent' : 'chat-bubble-received';
+
+                return `
+                    <div class="chat-message ${messageClass}">
+                        <div class="chat-bubble ${bubbleClass}">
+                            ${msg.message_text}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            console.log('🔍 DEBUG: Setting messages HTML with', messagesHtml.split('</div>').length - 1, 'message elements');
+            messagesContainer.innerHTML = messagesHtml;
+
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const messageText = input.value.trim();
+
+            if (!messageText) return;
+
+            const chatContext = currentChatContext;
+            if (!chatContext) return;
+
+            try {
+                // Get page load state before sending
+                const isFirstMessage = isFirstMessageAfterPageLoad;
+
+                const response = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        receiver_id: chatContext.otherUserId,
+                        message_text: messageText,
+                        product_id: chatContext.productId,
+                        is_first_message_after_page_load: isFirstMessage
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Clear input
+                    input.value = '';
+
+                    // Reset page load state after first message is sent successfully
+                    isFirstMessageAfterPageLoad = false;
+
+                    // Reload messages after a short delay to capture automated replies
+                    // Auto-replies are sent in a background thread with 500ms delay
+                    setTimeout(() => {
+                        loadChatMessages(chatContext.otherUserId, chatContext.productId);
+                    }, 1500); // Wait 1.5 seconds to ensure auto-replies are loaded
+                } else {
+                    alert('Failed to send message: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('Failed to send message. Please try again.');
+            }
+        }
+
+        // Close chat window
+        function closeChatWindow() {
+            const modal = document.getElementById('chatWindowModal');
+            modal.style.display = 'none';
+
+            // Clear chat context
+            currentChatContext = null;
+        }
+
+        // Mark conversation as received and remove from conversation list
+        async function markAsReceived() {
+            if (!currentChatContext) {
+                console.error('No chat context available');
+                return;
+            }
+
+            // Show confirmation dialog
+            if (!confirm('Are you sure you want to mark this conversation as received? It will be removed from your conversation list.')) {
+                return;
+            }
+
+            try {
+                const conversationId = currentChatContext.conversationId;
+                const otherUserId = currentChatContext.otherUserId;
+
+                // Mark messages as read (optional enhancement)
+                await markMessagesAsRead(otherUserId);
+
+                // Remove the conversation from the list in the UI
+                const conversationList = document.querySelector('.chat-list');
+                if (conversationList) {
+                    const conversationItems = conversationList.querySelectorAll('.chat-list-item');
+                    conversationItems.forEach(item => {
+                        const onclickAttr = item.getAttribute('onclick');
+                        if (onclickAttr && onclickAttr.includes(`openChat('${conversationId}'`)) {
+                            item.remove();
+                        }
+                    });
+                }
+
+                // Close the chat window
+                closeChatWindow();
+
+                // Show success message
+                alert('Conversation marked as received and removed from list.');
+
+                console.log('✅ Conversation marked as received:', conversationId);
+
+            } catch (error) {
+                console.error('❌ Error marking conversation as received:', error);
+                alert('Failed to mark conversation as received. Please try again.');
+            }
+        }
+
+        // Note: Enter key event listener removed since input field is no longer present in Messages chatbox
+
+        // Format message time for display
+        function formatMessageTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+            return date.toLocaleDateString();
+        }
+
+        // Mark messages as read (placeholder function)
+        function markMessagesAsRead(otherUserId) {
+            // This would mark messages as read in the database
+            // For now, we'll just remove the blinking animation when chat is opened
+            console.log('Marking messages as read for user:', otherUserId);
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', (e) => {
+            // Close chat list modal
+            const chatListModal = document.getElementById('merchantChatListModal');
+            if (e.target === chatListModal) {
+                closeMerchantChatList();
+            }
+
+            // Close chat window modal
+            const chatWindowModal = document.getElementById('chatWindowModal');
+            if (e.target === chatWindowModal) {
+                closeChatWindow();
+            }
+        });
+    </script>
+
+    <script src="/static/js/main.js"></script>
+
+    <!-- Survey Reminder JavaScript -->
+    <script>
+        // Check survey status and show reminder if needed
+        async function checkSurveyStatus() {
+            try {
+                const response = await fetch('/api/survey/check');
+                const data = await response.json();
+
+                if (data.success && data.needs_survey) {
+                    // Check if user has already dismissed the reminder
+                    const dismissed = localStorage.getItem('surveyReminderDismissed');
+                    const dismissTime = localStorage.getItem('surveyReminderDismissTime');
+
+                    // Show reminder if not dismissed or dismissed more than 7 days ago
+                    if (!dismissed || (dismissTime && (Date.now() - parseInt(dismissTime)) > 7 * 24 * 60 * 60 * 1000)) {
+                        setTimeout(() => {
+                            showSurveyReminder();
+                        }, 2000); // Show after 2 seconds
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking survey status:', error);
+            }
+        }
+
+        function showSurveyReminder() {
+            const reminder = document.getElementById('surveyReminder');
+            if (reminder) {
+                reminder.style.display = 'block';
+                // Smooth scroll to reminder
+                reminder.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function goToSurvey() {
+            window.location.href = '/survey';
+        }
+
+        function dismissSurveyReminder() {
+            const reminder = document.getElementById('surveyReminder');
+            if (reminder) {
+                reminder.style.display = 'none';
+                // Remember dismissal for 7 days
+                localStorage.setItem('surveyReminderDismissed', 'true');
+                localStorage.setItem('surveyReminderDismissTime', Date.now().toString());
+            }
+        }
+
+        // Load dashboard alerts count for admin users
+        async function loadDashboardAlertsCount() {
+            try {
+                const response = await fetch('/api/price-alerts');
+                const data = await response.json();
+
+                if (data.success) {
+                    const alertBadge = document.getElementById('dashboardAlertBadge');
+                    if (alertBadge) {
+                        if (data.alerts && data.alerts.length > 0) {
+                            alertBadge.textContent = data.alerts.length;
+                            alertBadge.style.display = 'inline-block';
+                        } else {
+                            alertBadge.style.display = 'none';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading dashboard alerts count:', error);
+            }
+        }
+
+        // Check survey status when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSurveyStatus();
+        });
+    </script>
+</body>
+</html>

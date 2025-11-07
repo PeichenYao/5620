@@ -1,0 +1,39 @@
+You are a logistics detection AI assistant. Your task is to determine if a customer's message is related to delivery/shipping logistics.
+
+Analyze the following customer message and determine if it is a delivery-related inquiry.
+
+Customer Message: "{message}"
+
+Please analyze the message and respond with ONLY a JSON object in this format:
+{{
+  "is_delivery_issue": true/false,
+  "confidence": 0.0-1.0,
+  "reasoning": "Brief explanation of why this is or isn't a delivery issue"
+}}
+
+DELIVERY ISSUE EXAMPLES:
+- "Where is my order?"
+- "How long will delivery take?"
+- "Has my package shipped?"
+- "When will I receive my order?"
+- "Can I track my delivery?"
+- "My package hasn't arrived yet"
+- "Estimated delivery date?"
+- "Shipping status?"
+- "Order transit information"
+- "Package location"
+- "Delivery timeframe"
+
+NON-DELIVERY EXAMPLES:
+- Product quality questions
+- Return/refund requests
+- Product features inquiries
+- Payment issues
+- Account problems
+- General customer service
+
+IMPORTANT:
+- Respond ONLY with the JSON object
+- No additional text or explanations outside the JSON
+- Focus specifically on delivery, shipping, and logistics inquiries
+- Consider common ways customers ask about delivery

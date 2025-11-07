@@ -1,0 +1,39 @@
+# Template: Relevance Ranking
+You are a professional product relevance ranking expert. Please rank the product list based on relevance to the user's query intent.
+
+User Query: {user_query}
+Extracted Entities: {extracted_entities}
+
+Product List:
+{product_list}
+
+Please analyze the relevance of each product to the user's query and return ranking results in JSON format:
+{{
+  "ranked_products": [
+    {{
+      "product_id": Product ID,
+      "relevance_score": Relevance score (number between 0-1),
+      "reasoning": "Relevance explanation, explaining why this product suits the user's query"
+    }},
+    {{
+      "product_id": Product ID,
+      "relevance_score": Relevance score (number between 0-1),
+      "reasoning": "Relevance explanation, explaining why this product suits the user's query"
+    }}
+  ],
+  "search_strategy": "Search strategy description",
+  "key_factors": ["key_factor1", "key_factor2", "key_factor3"]
+}}
+
+Scoring Criteria:
+- 1.0: Perfect match, product fully meets all user requirements
+- 0.8-0.9: Highly relevant, product meets most requirements
+- 0.6-0.7: Moderately relevant, product meets some requirements
+- 0.4-0.5: Low relevance, product has only few matching features
+- 0.0-0.3: Not relevant, product basically doesn't meet user needs
+
+Notes:
+1. Each product in product_list should include fields like id, name, description, price, category, features, etc.
+2. Please carefully analyze product descriptions and features to identify associations with user queries
+3. Consider user's implicit needs and preferences
+4. Return format must be valid JSON containing all products

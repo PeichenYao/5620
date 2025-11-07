@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Preference Survey - AI E-Commerce</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .survey-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 30px auto;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        .survey-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .survey-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .survey-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .home-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            color: white;
+            text-decoration: none;
+        }
+
+        .home-btn i {
+            font-size: 1.1rem;
+        }
+
+        .home-btn span {
+            font-weight: 600;
+        }
+
+        .survey-body {
+            padding: 40px 30px;
+        }
+
+        .question-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #4facfe;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .question-title i {
+            color: #4facfe;
+            margin-right: 10px;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .option-card:hover {
+            border-color: #4facfe;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.2);
+        }
+
+        .option-card.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .option-card input[type="checkbox"],
+        .option-card input[type="radio"] {
+            display: none;
+        }
+
+        .option-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4facfe;
+        }
+
+        .option-card.selected .option-icon {
+            color: white;
+        }
+
+        .price-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .price-option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .price-option:hover {
+            border-color: #4facfe;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.2);
+        }
+
+        .price-option.selected {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .price-option input[type="radio"] {
+            display: none;
+        }
+
+        .price-range {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .price-description {
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .survey-container {
+                margin: 15px;
+                border-radius: 15px;
+            }
+
+            .survey-header {
+                padding: 30px 20px;
+            }
+
+            .survey-header h1 {
+                font-size: 2rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-left {
+                flex: none;
+            }
+
+            .home-btn {
+                align-self: center;
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+
+            .survey-body {
+                padding: 30px 20px;
+            }
+
+            .question-section {
+                padding: 20px;
+            }
+
+            .option-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="survey-container">
+            <div class="survey-header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1><i class="fas fa-clipboard-list"></i> Customer Preference Survey</h1>
+                        <p>Help us provide better product recommendations tailored just for you!</p>
+                    </div>
+                    <div class="header-right">
+                        <a href="/" class="home-btn">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="survey-body">
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+
+                <form id="surveyForm">
+                    <!-- Product Types Question -->
+                    <div class="question-section">
+                        <div class="question-title">
+                            <i class="fas fa-shopping-bag"></i>
+                            What product types are you most interested in? (Select all that apply)
+                        </div>
+                        <div class="option-grid">
+                            <div class="option-card" data-value="Electronics">
+                                <input type="checkbox" name="product_types" value="Electronics" id="electronics">
+                                <div class="option-icon"><i class="fas fa-laptop"></i></div>
+                                <label for="electronics">Electronics</label>
+                            </div>
+                            <div class="option-card" data-value="Clothing">
+                                <input type="checkbox" name="product_types" value="Clothing" id="clothing">
+                                <div class="option-icon"><i class="fas fa-tshirt"></i></div>
+                                <label for="clothing">Clothing</label>
+                            </div>
+                            <div class="option-card" data-value="Home & Garden">
+                                <input type="checkbox" name="product_types" value="Home & Garden" id="home">
+                                <div class="option-icon"><i class="fas fa-home"></i></div>
+                                <label for="home">Home & Garden</label>
+                            </div>
+                            <div class="option-card" data-value="Sports">
+                                <input type="checkbox" name="product_types" value="Sports" id="sports">
+                                <div class="option-icon"><i class="fas fa-running"></i></div>
+                                <label for="sports">Sports</label>
+                            </div>
+                            <div class="option-card" data-value="Books">
+                                <input type="checkbox" name="product_types" value="Books" id="books">
+                                <div class="option-icon"><i class="fas fa-book"></i></div>
+                                <label for="books">Books</label>
+                            </div>
+                            <div class="option-card" data-value="Beauty">
+                                <input type="checkbox" name="product_types" value="Beauty" id="beauty">
+                                <div class="option-icon"><i class="fas fa-spa"></i></div>
+                                <label for="beauty">Beauty</label>
+                            </div>
+                            <div class="option-card" data-value="Toys">
+                                <input type="checkbox" name="product_types" value="Toys" id="toys">
+                                <div class="option-icon"><i class="fas fa-gamepad"></i></div>
+                                <label for="toys">Toys</label>
+                            </div>
+                            <div class="option-card" data-value="Food">
+                                <input type="checkbox" name="product_types" value="Food" id="food">
+                                <div class="option-icon"><i class="fas fa-utensils"></i></div>
+                                <label for="food">Food</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colors Question -->
+                    <div class="question-section">
+                        <div class="question-title">
+                            <i class="fas fa-palette"></i>
+                            What colors do you prefer? (Select all that apply)
+                        </div>
+                        <div class="option-grid">
+                            <div class="option-card" data-value="Black">
+                                <input type="checkbox" name="colors" value="Black" id="black">
+                                <div class="option-icon" style="color: #000000;"><i class="fas fa-circle"></i></div>
+                                <label for="black">Black</label>
+                            </div>
+                            <div class="option-card" data-value="White">
+                                <input type="checkbox" name="colors" value="White" id="white">
+                                <div class="option-icon" style="color: #808080;"><i class="fas fa-circle"></i></div>
+                                <label for="white">White</label>
+                            </div>
+                            <div class="option-card" data-value="Red">
+                                <input type="checkbox" name="colors" value="Red" id="red">
+                                <div class="option-icon" style="color: #ff0000;"><i class="fas fa-circle"></i></div>
+                                <label for="red">Red</label>
+                            </div>
+                            <div class="option-card" data-value="Blue">
+                                <input type="checkbox" name="colors" value="Blue" id="blue">
+                                <div class="option-icon" style="color: #0000ff;"><i class="fas fa-circle"></i></div>
+                                <label for="blue">Blue</label>
+                            </div>
+                            <div class="option-card" data-value="Green">
+                                <input type="checkbox" name="colors" value="Green" id="green">
+                                <div class="option-icon" style="color: #008000;"><i class="fas fa-circle"></i></div>
+                                <label for="green">Green</label>
+                            </div>
+                            <div class="option-card" data-value="Yellow">
+                                <input type="checkbox" name="colors" value="Yellow" id="yellow">
+                                <div class="option-icon" style="color: #ffff00;"><i class="fas fa-circle"></i></div>
+                                <label for="yellow">Yellow</label>
+                            </div>
+                            <div class="option-card" data-value="Purple">
+                                <input type="checkbox" name="colors" value="Purple" id="purple">
+                                <div class="option-icon" style="color: #800080;"><i class="fas fa-circle"></i></div>
+                                <label for="purple">Purple</label>
+                            </div>
+                            <div class="option-card" data-value="Pink">
+                                <input type="checkbox" name="colors" value="Pink" id="pink">
+                                <div class="option-icon" style="color: #ffc0cb;"><i class="fas fa-circle"></i></div>
+                                <label for="pink">Pink</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Question -->
+                    <div class="question-section">
+                        <div class="question-title">
+                            <i class="fas fa-dollar-sign"></i>
+                            What price range do you prefer for products?
+                        </div>
+                        <div class="price-options">
+                            <div class="price-option" data-value="0-25">
+                                <input type="radio" name="price_range" value="0-25" id="price1">
+                                <div class="ms-3">
+                                    <div class="price-range">$0 - $25</div>
+                                    <div class="price-description">Budget-friendly options and everyday essentials</div>
+                                </div>
+                            </div>
+                            <div class="price-option" data-value="25-50">
+                                <input type="radio" name="price_range" value="25-50" id="price2">
+                                <div class="ms-3">
+                                    <div class="price-range">$25 - $50</div>
+                                    <div class="price-description">Mid-range products with good quality</div>
+                                </div>
+                            </div>
+                            <div class="price-option" data-value="50-100">
+                                <input type="radio" name="price_range" value="50-100" id="price3">
+                                <div class="ms-3">
+                                    <div class="price-range">$50 - $100</div>
+                                    <div class="price-description">Premium products and special items</div>
+                                </div>
+                            </div>
+                            <div class="price-option" data-value="100+">
+                                <input type="radio" name="price_range" value="100+" id="price4">
+                                <div class="ms-3">
+                                    <div class="price-range">$100+</div>
+                                    <div class="price-description">Luxury items and high-end products</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="submit-section">
+                        <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                            <i class="fas fa-check-circle"></i> Complete Survey
+                        </button>
+                    </div>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    <p class="mt-3">Submitting your survey...</p>
+                </div>
+
+                <div id="alertContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Option card selection handling
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const input = this.querySelector('input[type="checkbox"]');
+                if (input) {
+                    input.checked = !input.checked;
+                    this.classList.toggle('selected', input.checked);
+                }
+                updateProgress();
+                checkFormValidity();
+            });
+        });
+
+        // Price option selection handling
+        document.querySelectorAll('.price-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all price options
+                document.querySelectorAll('.price-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                    opt.querySelector('input[type="radio"]').checked = false;
+                });
+
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+
+                updateProgress();
+                checkFormValidity();
+            });
+        });
+
+        function updateProgress() {
+            const totalQuestions = 3;
+            let answeredQuestions = 0;
+
+            // Check product types
+            const productTypes = document.querySelectorAll('input[name="product_types"]:checked');
+            if (productTypes.length > 0) answeredQuestions++;
+
+            // Check colors
+            const colors = document.querySelectorAll('input[name="colors"]:checked');
+            if (colors.length > 0) answeredQuestions++;
+
+            // Check price range
+            const priceRange = document.querySelector('input[name="price_range"]:checked');
+            if (priceRange) answeredQuestions++;
+
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function checkFormValidity() {
+            const productTypes = document.querySelectorAll('input[name="product_types"]:checked');
+            const colors = document.querySelectorAll('input[name="colors"]:checked');
+            const priceRange = document.querySelector('input[name="price_range"]:checked');
+
+            const isValid = productTypes.length > 0 && colors.length > 0 && priceRange;
+            document.getElementById('submitBtn').disabled = !isValid;
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            document.getElementById('alertContainer').innerHTML = alertHtml;
+        }
+
+        // Form submission
+        document.getElementById('surveyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const productTypes = Array.from(document.querySelectorAll('input[name="product_types"]:checked'))
+                .map(input => input.value);
+            const colors = Array.from(document.querySelectorAll('input[name="colors"]:checked'))
+                .map(input => input.value);
+            const priceRange = document.querySelector('input[name="price_range"]:checked')?.value;
+
+            if (!productTypes.length || !colors.length || !priceRange) {
+                showAlert('Please answer all questions before submitting.', 'danger');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/survey/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_types: productTypes,
+                        colors: colors,
+                        price_range: priceRange
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Survey completed successfully! Redirecting to homepage...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showAlert(data.error || 'Failed to submit survey. Please try again.', 'danger');
+                }
+            } catch (error) {
+                console.error('Survey submission error:', error);
+                showAlert('An error occurred. Please try again.', 'danger');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+
+        // Initialize progress on page load
+        updateProgress();
+    </script>
+</body>
+</html>

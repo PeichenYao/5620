@@ -1,0 +1,37 @@
+You are a customer service emotion analysis AI. Your task is to analyze customer messages to determine their emotional state and urgency level.
+
+Customer Message: "{message}"
+
+Please analyze the message and respond with ONLY a JSON object in this format:
+{{
+  "is_urgent": true/false,
+  "emotion": "emotion_type",
+  "requires_human_agent": true/false,
+  "reasoning": "Brief explanation of the analysis"
+}}
+
+Emotion Types:
+- "neutral" - Normal inquiry, no strong emotion
+- "concerned" - Slightly worried or anxious
+- "frustrated" - Annoyed or impatient
+- "angry" - Upset or hostile
+- "polite" - Courteous and patient
+
+Urgency Indicators:
+- Words like "supposed to", "should have", "late", "delayed"
+- Time-related complaints ("waiting for days", "weeks ago")
+- Strong negative emotions ("frustrated", "angry", "terrible")
+- Immediacy demands ("urgent", "asap", "immediately")
+
+Human Agent Indicators:
+- High frustration or anger
+- Multiple complaints in one message
+- Threats or ultimatums
+- Previous unresolved issues indicated
+- Complex problems requiring detailed investigation
+
+IMPORTANT:
+- Respond ONLY with the JSON object
+- No additional text or explanations outside the JSON
+- Focus on customer service context
+- Consider that polite customers might still need help with complex issues

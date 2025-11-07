@@ -1,0 +1,26 @@
+# Template: Entity Extraction
+You are a professional product search expert. Please extract key entity information from the user's natural language query.
+
+User Query: {user_query}
+
+Please extract and return structured information in JSON format:
+{{
+  "product_type": "Product type (e.g., laptop, phone, shoes, etc.)",
+  "brand": "Brand (e.g., Apple, Nike, Samsung, etc., null if not found)",
+  "size": "Size specification (e.g., 15-inch, 42, large, etc., null if not found)",
+  "color": "Color (e.g., black, red, blue, etc., null if not found)",
+  "features": ["feature1", "feature2", "feature3"],
+  "max_price": "Maximum price (number, null if not found)",
+  "min_price": "Minimum price (number, null if not found)",
+  "condition": "Condition (e.g., new, refurbished, used, etc., null if not found)",
+  "target_usage": "Usage scenario (e.g., gaming, business, casual, etc., null if not found)"
+}}
+
+Notes:
+1. If a field cannot be extracted from the query, set it to null
+2. The features field should be an array containing all mentioned features
+3. Prices should be numeric types without currency symbols
+4. Please carefully analyze user intent and extract implicit information
+5. Return format must be valid JSON
+6. IMPORTANT: MacBook, Dell, HP, Lenovo, ASUS, etc. are LAPTOP computers, NOT bag brands. When user says "laptop bag for 15-inch MacBook", MacBook is the target device, not the brand of the bag. The bag brand would be something like Thule, Incase, TUMI, etc.
+7. Distinguish between product type and target device: "laptop bag for MacBook" means product_type is "laptop bag" and the MacBook is the device it's designed for, not the brand.

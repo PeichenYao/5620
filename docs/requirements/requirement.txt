@@ -1,0 +1,1062 @@
+Stage 1: Requirements Documentation, Architecture Design and System Modeling
+
+Intelligent Retail and E-commerce Agent System
+
+LLM Provider Comparison and Selection
+
+  --------------------------------------------------------------------------
+  Provider    Model         Input Price     Output Price (per 1M Context
+                            (per 1M tokens) tokens)              Window
+  ----------- ------------- --------------- -------------------- -----------
+  Google      Gemini 2.5    $0.30           $2.50 (thinking) /   1M tokens
+              Flash                         $0.60 (non-thinking) 
+
+  Google      Gemini 2.5    $0.10           $0.40                1M tokens
+              Flash-Lite                                         
+
+  OpenAI      GPT-4o        $5.00           $20.00               128K tokens
+
+  OpenAI      GPT-4o-mini   $0.15           $0.60                128K tokens
+
+  Anthropic   Claude 3.5    $3.00           $15.00               200K tokens
+              Sonnet                                             
+
+  Anthropic   Claude 3      $0.25           $1.25                200K tokens
+              Haiku                                              
+
+  xAI         Grok-3-mini   $0.30           $0.50                131K tokens
+  --------------------------------------------------------------------------
+
+Selected: Gemini 2.5 Flash - Best cost-performance ratio at $0.30/$0.60
+per million tokens with 1M token context window for complex e-commerce
+operations.
+
+Section 1: Requirements Documentation
+
+1.1 Core Features and Capabilities
+
+Consumer Features
+
+  -----------------------------------------------------------------------
+  Feature # Feature       Description               LLM Integration
+  --------- ------------- ------------------------- ---------------------
+      1     Natural       Search using              Parses complex
+            Language      conversational queries    queries, extracts
+            Product       like "waterproof laptop   entities, understands
+            Search        bag under $50"            intent
+
+      2     Intelligent   Real-time answers about   Synthesizes product
+            Product Q&A   product specifications    data and reviews to
+                          and reviews               answer specific
+                                                    questions
+
+      3     Visual        Find similar products by  Multimodal analysis
+            Product       uploading an image        to extract visual
+            Discovery                               features and match
+                                                    products
+  -----------------------------------------------------------------------
+
+Merchant Features
+
+  -----------------------------------------------------------------------
+  Feature # Feature          Description            LLM Integration
+  --------- ---------------- ---------------------- ---------------------
+      4     Smart            Personalized           Analyzes purchase
+            Recommendation   suggestions based on   history and conducts
+            System           behavior and brief     conversational
+                             preference survey (max preference
+                             5 questions)           elicitation
+
+      5     Automated        Generate SEO-optimized Multimodal generation
+            Product          descriptions from      of compelling product
+            Description      images and basic info  content
+
+      6     Customer         Automatically          Sentiment analysis
+            Complaint        categorize and rank    and urgency
+            Prioritization   customer issues by     classification
+                             urgency                
+  -----------------------------------------------------------------------
+
+System Administrator Features
+
+  ------------------------------------------------------------------------
+  Feature # Feature        Description              LLM Integration
+  --------- -------------- ------------------------ ----------------------
+      7     Intelligent    Automated support for    Context-aware
+            Customer       common inquiries with    responses with product
+            Service Bot    escalation capability    knowledge integration
+
+      8     Real-time      Monitor competitive      Pattern recognition
+            Price          pricing and identify     and anomaly detection
+            Intelligence   market opportunities     in pricing data
+
+      9     Demand         Forecast product demand  Analyze historical
+            Prediction     and optimize inventory   data and market trends
+                           levels                   for predictions
+  ------------------------------------------------------------------------
+
+1.2 Formal Requirements Classification
+
+Agreement (Core Infrastructure)
+
+-   User authentication and authorization
+
+-   Basic product catalog management
+
+-   Order processing system
+
+-   Database persistence
+
+Mandatory Capabilities (Features 1-9)
+
+-   FR001: Natural language product search with entity extraction
+
+-   FR002: Visual product discovery and similarity matching
+
+-   FR003: Intelligent product Q&A system
+
+-   FR004: Personalized recommendation engine
+
+-   FR005: Automated product description generation from images
+
+-   FR006: Customer complaint prioritization system
+
+-   FR007: Automated customer service with escalation
+
+-   FR008: Competitive price monitoring
+
+-   FR009: Demand prediction and inventory optimization
+
+Optional Features
+
+-   Voice-based shopping interface
+
+-   Multi-language support beyond English
+
+-   Advanced analytics dashboard
+
+-   Social media integration
+
+1.3 Use Case Descriptions for Principal Features
+
+UC1: Natural Language Product Search (Feature #1)
+
+Primary Actor: Consumer
+
+Preconditions:
+
+-   User is authenticated on the platform
+
+-   Product catalog is available
+
+-   Gemini API is operational
+
+Postconditions:
+
+-   Relevant products are displayed ranked by match quality
+
+-   Search query is logged for analytics
+
+-   User can proceed to view product details
+
+Main Success Scenario:
+
+1.  Consumer enters natural language query: "waterproof laptop bag under
+    $50 for 15-inch MacBook"
+
+2.  Web UI forwards query to Search Agent
+
+3.  Search Agent sends query to Gemini API for entity extraction
+
+4.  Gemini API returns structured parameters: {type: "laptop bag", size:
+    "15-inch", features: ["waterproof"], maxPrice: 50}
+
+5.  Search Agent queries database with extracted parameters
+
+6.  Database returns matching products
+
+7.  Search Agent sends results to Gemini API for relevance ranking
+
+8.  System displays ranked products with match explanations
+
+Extensions:
+
+-   6a. No matches found → System suggests relaxed criteria
+
+-   3a. API error → Fallback to keyword-based search
+
+[A diagram of a website AI-generated content may be incorrect.]
+
+UC2: Intelligent Product Q&A (Feature #2)
+
+Primary Actor: Consumer
+
+Preconditions:
+
+-   Consumer is viewing a product page
+
+-   Product specifications and reviews are available
+
+-   User session is active
+
+Postconditions:
+
+-   Question is answered with supporting evidence
+
+-   Interaction is logged for product insights
+
+-   Consumer can ask follow-up questions
+
+Main Success Scenario:
+
+1.  Consumer clicks "Ask a Question" button on product page
+
+2.  Consumer types: "Is this camera waterproof for underwater
+    photography?"
+
+3.  Service Agent retrieves product specs, description, and reviews
+
+4.  Service Agent sends question + context to Gemini API
+
+5.  Gemini API analyzes data and synthesizes answer
+
+6.  System displays answer with source citations (specs/reviews)
+
+7.  Consumer reads answer and optionally asks follow-up
+
+Extensions:
+
+-   5a. Insufficient data → System indicates uncertainty and suggests
+    contacting merchant
+
+-   7a. Follow-up question → Continue conversation with full context
+
+[A diagram of a service agent AI-generated content may be incorrect.]
+
+UC3: Visual Product Discovery (Feature #3)
+
+Primary Actor: Consumer
+
+Preconditions:
+
+-   User has an image to upload (phone photo, screenshot, etc.)
+
+-   Product catalog contains images
+
+-   Gemini Vision API is operational
+
+Postconditions:
+
+-   Similar products are found and displayed
+
+-   Image is stored temporarily for session
+
+-   User can refine search or select products
+
+Main Success Scenario:
+
+1.  Consumer clicks "Search by Image" button
+
+2.  Consumer uploads image (red_sneakers.jpg)
+
+3.  Web UI sends image to Content Agent
+
+4.  Content Agent forwards to Gemini Vision API for analysis
+
+5.  Gemini API extracts visual features: {type: "sneakers", color:
+    "red", style: "athletic"}
+
+6.  Content Agent queries database for similar products
+
+7.  Content Agent sends matches to Gemini API for similarity scoring
+
+8.  System displays ranked similar products with match percentages
+
+Extensions:
+
+-   5a. Image unclear → System asks for better quality image
+
+-   6a. No similar products → System suggests browsing related
+    categories
+
+[A diagram of a software project AI-generated content may be incorrect.]
+
+UC4: Smart Recommendation System (Feature #4)
+
+Primary Actor: Consumer (receives), Merchant (configures)
+
+Preconditions:
+
+-   User is browsing the platform
+
+-   System has browsing history or user is new
+
+-   Analytics Agent is operational
+
+Postconditions:
+
+-   Personalized recommendations are generated
+
+-   User preferences are updated/learned
+
+-   Engagement metrics are tracked
+
+Main Success Scenario:
+
+1.  Consumer browses products (system tracks behavior)
+
+2.  Analytics Agent collects browsing patterns and purchase history
+
+3.  If new user: System triggers short preference survey (max 5
+    questions)
+
+4.  If returning user: Analytics Agent analyzes historical data
+
+5.  Agent sends user profile to Gemini API for preference analysis
+
+6.  Gemini API identifies patterns and generates recommendation criteria
+
+7.  Agent queries database for matching products
+
+8.  Gemini API ranks products by predicted relevance score
+
+9.  System displays top 10 personalized recommendations
+
+10. Consumer views recommendations and clicks on products
+
+Extensions:
+
+-   3a. User skips survey → Use popular products as initial
+    recommendations
+
+-   8a. Insufficient matching products → Relax criteria and suggest
+    similar items
+
+[A screenshot of a diagram AI-generated content may be incorrect.]
+
+UC5: Automated Product Description Generation (Feature #5)
+
+Primary Actor: Merchant
+
+Preconditions:
+
+-   Merchant is logged into admin panel
+
+-   Product image is available (max 10MB)
+
+-   Basic product info (name, price) is provided
+
+Postconditions:
+
+-   SEO-optimized product description is generated
+
+-   Description is saved to database (if approved)
+
+-   Product listing can be published
+
+Main Success Scenario:
+
+1.  Merchant uploads product image (leather_wallet.jpg)
+
+2.  Merchant enters basic info: Name "Premium Leather Wallet", Price
+    "$89"
+
+3.  Admin panel sends data to Content Agent
+
+4.  Content Agent sends image to Gemini Vision API for feature
+    extraction
+
+5.  Gemini API returns: {material: "brown leather", type: "bifold",
+    features: "multiple card slots"}
+
+6.  Content Agent requests Gemini API to generate SEO description
+
+7.  Gemini API creates compelling product description with keywords
+
+8.  System displays generated description with [Approve] [Regenerate]
+    buttons
+
+9.  Merchant reviews and clicks [Approve]
+
+10. Description is saved to product database
+
+Extensions:
+
+-   9a. Merchant clicks [Regenerate] → Collect feedback, adjust
+    tone/length, return to step 6
+
+-   5a. Image quality poor → System suggests retaking photo
+
+[A diagram of a company AI-generated content may be incorrect.]
+
+UC6: Customer Complaint Prioritization (Feature #6)
+
+Primary Actor: Merchant
+
+Preconditions:
+
+-   Customer complaints/reviews exist in database
+
+-   Analytics Agent is operational
+
+-   Merchant has access to complaint dashboard
+
+Postconditions:
+
+-   Complaints are categorized by urgency level
+
+-   High-priority issues are flagged for immediate action
+
+-   Merchant receives prioritized complaint list
+
+Main Success Scenario:
+
+1.  Customer submits complaint/negative review through platform
+
+2.  System stores complaint in database
+
+3.  Merchant opens complaint management dashboard
+
+4.  Analytics Agent retrieves unprocessed complaints
+
+5.  Agent sends each complaint to Gemini API for analysis
+
+6.  Gemini API performs sentiment analysis and urgency classification:
+
+    -   Sentiment: Positive/Neutral/Negative/Very Negative
+
+    -   Urgency: Low/Medium/High/Critical
+
+    -   Category: Delivery/Product Quality/Service/Other
+
+7.  Agent ranks complaints by urgency score
+
+8.  System displays prioritized list with color-coded urgency indicators
+
+9.  Merchant addresses high-priority complaints first
+
+Extensions:
+
+-   6a. Critical issue detected (legal threat, safety concern) →
+    Auto-escalate to manager
+
+-   6a. Spam/fake complaint detected → Flag for manual review
+
+[A screenshot of a computer program AI-generated content may be
+incorrect.]
+
+UC7: Intelligent Customer Service Bot (Feature #7)
+
+Primary Actor: Consumer
+
+Preconditions:
+
+-   Consumer has a support inquiry
+
+-   Service Agent is operational
+
+-   User session and order history are accessible
+
+Postconditions:
+
+-   Inquiry is answered or escalated to human agent
+
+-   Conversation is logged for training
+
+-   Customer satisfaction may be recorded
+
+Main Success Scenario:
+
+1.  Consumer clicks chat widget: "Hi, my order hasn't arrived"
+
+2.  Service Agent analyzes message intent via Gemini API
+
+3.  Gemini API identifies intent: "delivery_issue"
+
+4.  Service Agent retrieves user's order history from database
+
+5.  Agent finds Order #12345: Status "In Transit", Expected "Tomorrow"
+
+6.  Agent sends order context to Gemini API for response generation
+
+7.  System displays: "Order #12345 is in transit, arriving tomorrow by
+    5PM"
+
+8.  Consumer replies: "It was supposed to arrive today"
+
+9.  Agent sends to Gemini API for urgency assessment
+
+10. Gemini API determines: Priority HIGH → Escalate
+
+11. System responds: "Connecting you with human agent now..."
+
+12. Conversation is transferred to support team
+
+Extensions:
+
+-   10a. Issue resolved by bot → End conversation, request feedback
+
+-   9a. Simple FAQ question → Answer directly without escalation
+
+[A diagram of a software company AI-generated content may be incorrect.]
+
+UC8: Real-time Price Intelligence (Feature #8)
+
+Primary Actor: System Administrator
+
+Preconditions:
+
+-   Competitor price data sources are configured
+
+-   Analytics Agent has scheduled monitoring tasks
+
+-   Product catalog contains price information
+
+Postconditions:
+
+-   Price anomalies are detected and logged
+
+-   Alerts are sent to merchant/admin
+
+-   Price adjustment recommendations are generated
+
+Main Success Scenario:
+
+1.  System scheduler triggers automated price check (every 6 hours)
+
+2.  Analytics Agent scrapes/fetches competitor prices for tracked
+    products
+
+3.  Agent compiles price comparison data
+
+4.  Agent sends data to Gemini API for pattern analysis
+
+5.  Gemini API identifies: Product X is priced 15% above market average
+
+6.  Agent calculates optimal price based on competitive positioning
+
+7.  System generates alert: "Product X overpriced - recommend $X
+    adjustment"
+
+8.  Admin receives notification in dashboard
+
+9.  Admin reviews recommendation and approves price adjustment
+
+10. System updates product price and logs change history
+
+Extensions:
+
+-   5a. No anomaly detected → Log normal status, schedule next check
+
+-   9a. Auto-adjust enabled → Skip approval, update price automatically
+
+[A screenshot of a computer AI-generated content may be incorrect.]
+
+UC9: Demand Prediction and Inventory Optimization (Feature #9)
+
+Primary Actor: System Administrator
+
+Preconditions:
+
+-   Historical sales data is available (min 3 months)
+
+-   Market trend data is accessible
+
+-   Analytics Agent is operational
+
+Postconditions:
+
+-   Demand forecast is generated for target period
+
+-   Inventory recommendations are provided
+
+-   Report is saved for review
+
+Main Success Scenario:
+
+1.  Admin requests demand forecast for next quarter
+
+2.  Analytics Agent retrieves historical sales data from database
+
+3.  Agent collects external market trend indicators (seasonality,
+    events, economic data)
+
+4.  Agent sends data to Gemini API for predictive analysis
+
+5.  Gemini API analyzes patterns: identifies seasonal peaks, trend
+    directions
+
+6.  Gemini API generates demand forecast with confidence intervals
+
+7.  Agent calculates optimal inventory levels per product
+
+8.  System generates report with:
+
+    -   Predicted demand per product category
+
+    -   Recommended reorder quantities
+
+    -   Risk assessment (overstock/stockout)
+
+9.  Admin reviews report and adjusts procurement plan
+
+10. System tracks actual vs predicted for model improvement
+
+Extensions:
+
+-   5a. Insufficient historical data → Use industry benchmarks, flag low
+    confidence
+
+-   9a. High stockout risk detected → Auto-generate urgent reorder alert
+
+[A screenshot of a computer program AI-generated content may be
+incorrect.]
+
+1.4 User Requirement Diagram
+
+[A diagram of a customer service AI-generated content may be incorrect.]
+
+1.5 Feature Diagram
+
+[A diagram of a computer AI-generated content may be incorrect.]
+
+Section 2: Architecture Design and System Modeling
+
+2.1 System Structure and Life-cycle Processes
+
+The system uses a microservices architecture with LLM agents as the core
+intelligence layer. It has three main layers: Presentation (UI),
+Business Logic (Agents), and Data Storage. User actions trigger agent
+processing, which calls the Gemini 2.5 API for intelligent responses.
+
+2.2 Component Architecture
+
+[A diagram of a computer AI-generated content may be incorrect.]
+
+Technology Stack Rationale: Our goal is to demonstrate full prototype
+capability with minimum setup requirements. We chose Python + FastAPI
+for rapid API development, SQLite for serverless database storage, and
+HTML/CSS/JavaScript with Tailwind for straightforward UI implementation.
+This stack allows the entire system to run with just Python installed,
+enabling quick deployment and testing on any machine.
+
+The architecture includes a comprehensive set of supporting components
+(highlighted in light yellow) that provide essential infrastructure
+services: Error Handler for exception management and graceful
+degradation, Logger for request/response tracking and audit trails,
+Monitoring/Metrics for performance tracking and alerting, Cache Manager
+for reducing redundant LLM API calls, and Retry Manager for handling
+transient failures with intelligent backoff strategies.
+
+2.3 Class Diagram
+
+[A diagram of a computer AI-generated content may be incorrect.]
+
+2.4 Object Diagram
+
+[A diagram of a computer AI-generated content may be incorrect.]
+
+2.5a Sequence Diagram - Natural Language Search with LLM Focus
+
+[A screenshot of a computer screen AI-generated content may be
+incorrect.]
+
+All interactions use blocking REST API calls with defined timeouts to
+ensure predictable behavior and immediate user feedback. The Cache
+component reduces redundant LLM API calls, while the Error Handler
+provides graceful degradation if failures occur.
+
+2.5b Sequence Diagram - Multi-Agent Error Handling and Retry Logic
+
+[A screenshot of a computer screen AI-generated content may be
+incorrect.]
+
+The synchronous retry mechanism attempts up to 3 times with exponential
+backoff (2s → 3s → 5s timeout). If all retries fail, the system
+gracefully degrades to a fallback mode using keyword-based search. This
+ensures users always receive results even during service disruptions.
+All error events are logged for monitoring and debugging purposes.
+
+2.6 Activity Diagrams
+
+Activity Diagram 1 - Product Description Generation
+
+[A flowchart of a process AI-generated content may be incorrect.]
+
+Activity Diagram 2 - Smart Recommendation Process
+
+[A diagram of a flowchart AI-generated content may be incorrect.]
+
+Activity Diagram 3 - Price Intelligence Monitoring
+
+[A diagram of a product AI-generated content may be incorrect.]
+
+2.7 State Machine Diagrams
+
+State Machine 1 - Customer Service Bot Behavior
+
+[]
+
+State Machine 2 - Order Processing Lifecycle
+
+[]
+
+State Machine 3 - Product Listing Lifecycle
+
+[]
+
+2.8 Package Diagram - System Organization
+
+[]
+
+2.9 Collaboration Diagram - Agent Interaction
+
+Solid arrows represent synchronous (blocking) operations used for
+user-facing requests that require immediate responses. Dotted arrows
+represent asynchronous (non-blocking) operations used for scheduled
+background tasks like analytics. The diagram shows how the Cache and
+Logger components integrate with all agent operations to improve
+performance and provide comprehensive monitoring.
+
+[A diagram of a network AI-generated content may be incorrect.]
+
+2.10 Deployment Diagram
+
+[A screenshot of a computer program AI-generated content may be
+incorrect.]
+
+2.11 Communication Patterns and Module Interaction
+
+2.11.1 Synchronous vs Asynchronous Communication
+
+The system employs a hybrid communication pattern optimized for
+prototype simplicity and predictable behavior.
+
+Primary Pattern: Synchronous Communication
+
+User-facing operations use synchronous (blocking) REST API calls:
+
+  --------------------------------------------------------------------------
+  Component Interaction Pattern       Timeout   Rationale
+  --------------------- ------------- --------- ----------------------------
+  Web UI → API Gateway  Synchronous   10s       User expects immediate
+                                                response
+
+  API Gateway → Agents  Synchronous   5s        Request-response cycle
+
+  Agents → Gemini API   Synchronous   2-3s      Real-time processing needed
+
+  Agents → Database     Synchronous   1s        Fast local SQLite queries
+
+  Agents → Cache        Synchronous   100ms     In-memory operations
+  --------------------------------------------------------------------------
+
+Benefits of Synchronous Approach:
+
+-   Simpler implementation: Direct request-response flow, easier
+    debugging
+
+-   Predictable behavior: Clear execution order, no race conditions
+
+-   Easier error handling: Immediate error feedback in call stack
+
+-   Suitable for prototype: Lower complexity for demonstration purposes
+
+Secondary Pattern: Asynchronous Communication
+
+Background operations use asynchronous message passing:
+
+  --------------------------------------------------------------------------
+  Operation           Trigger         Pattern        Rationale
+  ------------------- --------------- -------------- -----------------------
+  Price Intelligence  Scheduled       Asynchronous   No immediate user
+  Monitoring          (every 6h)                     response needed
+
+  Demand Prediction   Scheduled       Asynchronous   Long-running analysis
+                      (daily)                        
+
+  Analytics Report    Scheduled       Asynchronous   Batch processing
+  Generation          (weekly)                       
+
+  Log Processing      Continuous      Asynchronous   Background activity
+  --------------------------------------------------------------------------
+
+Implementation:
+
+-   Python asyncio with schedule library for task scheduling
+
+-   No message queue needed for prototype (direct async function calls)
+
+Communication Flow
+
+[]
+
+2.11.2 Supporting Components Architecture
+
+Error Handler Module
+
+Purpose: Centralized error management and graceful degradation
+
+Capabilities:
+
+-   Error Classification: Categorize errors (timeout, API failure,
+    validation error)
+
+-   Retry Logic: Exponential backoff with max 3 attempts (2s → 3s → 5s
+    timeout)
+
+-   Fallback Mechanism: Switch to degraded mode when LLM fails
+
+    -   Example: Keyword-based search when Gemini API unavailable
+
+-   Error Propagation: Convert technical errors to user-friendly
+    messages
+
+Implementation:
+
+class ErrorHandler:
+
+def handle_llm_error(self, error, retry_count=0):
+
+if retry_count < 3:
+
+return self.retry_with_backoff(error, retry_count)
+
+else:
+
+return self.fallback_mode(error)
+
+Logger Module
+
+Purpose: Comprehensive logging for debugging and audit
+
+Log Levels:
+
+-   INFO: Normal operations (search queries, successful responses)
+
+-   WARNING: Degraded mode activations, cache misses
+
+-   ERROR: API failures, database errors
+
+-   DEBUG: Detailed request/response payloads (development only)
+
+Log Format:
+
+{
+
+"timestamp": "2025-10-08T14:23:45Z",
+
+"level": "ERROR",
+
+"component": "SearchAgent",
+
+"message": "Gemini API timeout",
+
+"context": {
+
+"user_id": "USR001",
+
+"query": "laptop bag",
+
+"retry_count": 2
+
+}
+
+}
+
+Storage: Rotating file logs (max 100MB per file, keep 7 days)
+
+Monitoring and Metrics Module
+
+Purpose: Track system performance and generate alerts
+
+Metrics Collected:
+
+-   Performance Metrics:
+
+    -   API response time (p50, p95, p99)
+
+    -   LLM call latency
+
+    -   Database query duration
+
+-   Usage Metrics:
+
+    -   Requests per minute
+
+    -   Active users
+
+    -   Feature usage breakdown
+
+-   Error Metrics:
+
+    -   Error rate by component
+
+    -   Retry success rate
+
+    -   Fallback activation frequency
+
+Alert Triggers:
+
+-   Response time > 5s for 5 consecutive requests
+
+-   Error rate > 10% in 5-minute window
+
+-   LLM API failure rate > 20%
+
+Implementation: Simple in-memory metrics with JSON export (can upgrade
+to Prometheus later)
+
+Cache Manager Module
+
+Purpose: Reduce redundant LLM API calls and improve performance
+
+Caching Strategy:
+
+  ------------------------------------------------------------------------
+  Data Type                Cache Duration     Invalidation
+  ------------------------ ------------------ ----------------------------
+  Search results           5 minutes          TTL-based
+
+  Product descriptions     1 hour             Manual on product update
+
+  User preferences         30 minutes         Manual on user action
+
+  LLM entity extraction    10 minutes         TTL-based
+  ------------------------------------------------------------------------
+
+Cache Key Format:
+
+search:{hash(query)}
+
+product_desc:{product_id}
+
+user_pref:{user_id}
+
+Technology:
+
+-   Development: In-memory Python dictionary with TTL
+
+-   Production-ready option: Redis (easy migration path)
+
+Cache Hit Optimization:
+
+-   Normalize queries before hashing (lowercase, remove extra spaces)
+
+-   Cache both successful and failed results (with different TTL)
+
+-   Implement cache warming for popular products
+
+Retry Manager Module
+
+Purpose: Handle transient failures with intelligent retry logic
+
+Retry Strategy:
+
+retry_config = {
+
+"max_attempts": 3,
+
+"timeouts": [2, 3, 5], # seconds, exponential
+
+"retry_on": [
+
+"timeout",
+
+"5xx_server_error",
+
+"rate_limit"
+
+],
+
+"no_retry_on": [
+
+"4xx_client_error",
+
+"invalid_api_key"
+
+]
+
+}
+
+Circuit Breaker Pattern:
+
+-   Open circuit after 5 consecutive failures
+
+-   Half-open after 30 seconds (allow 1 test request)
+
+-   Close circuit after 3 successful requests
+
+Fallback Chain:
+
+1.  Retry with same parameters
+
+2.  Retry with relaxed parameters (e.g., simpler prompt)
+
+3.  Switch to fallback service (keyword search, cached results)
+
+4.  Return error with graceful message
+
+2.11.3 Design Rationale Summary
+
+Why Synchronous as Primary Pattern?
+
+1.  Prototype Focus: Simpler to implement and debug for demonstration
+
+2.  Predictable Performance: Clear execution flow, easier to measure
+    latency
+
+3.  User Experience: Most operations need immediate feedback
+
+4.  Error Transparency: Direct error propagation to user interface
+
+5.  SQLite Limitation: Local database performs best with synchronous
+    queries
+
+Future Migration Path
+
+For production scaling, the architecture supports evolution to
+asynchronous:
+
+-   Agent Layer: Replace sync calls with message queue (RabbitMQ/Redis
+    Pub/Sub)
+
+-   Database: Migrate to PostgreSQL with async driver (asyncpg)
+
+-   API Gateway: Add Celery for background task processing
+
+-   LLM Calls: Batch requests and parallel processing
+
+The current design uses dependency injection and interface
+abstraction to enable this transition without major refactoring.
+
+2.12 Design Assumptions
+
+1.  LLM Availability: Gemini 2.5 API maintains consistent uptime with
+    99% availability
+
+2.  Context Window: 1M tokens sufficient for all operations
+
+3.  Response Time: LLM responds within 2 seconds for 95% of requests
+
+4.  Data Volume: SQLite handles prototype-scale data (up to 100K
+    products, 10K users)
+
+5.  User Load: System supports 1000 concurrent users for demo
+
+6.  Network: Stable internet connection available with minimum 10 Mbps
+
+7.  Image Size: Product images under 10MB
+
+8.  Language: English-only for initial prototype
+
+9.  Error Rate: LLM API error rate < 5% under normal conditions
+
+10. Cache Hit Rate: 30-40% cache hit rate for search queries reduces LLM
+    calls
+
+11. Retry Success: 80% of failed LLM requests succeed within 3 retry
+    attempts
+
+12. Storage: Local disk has sufficient space for logs (minimum 10GB) and
+    cache

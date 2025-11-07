@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "templates": {
+    "entity_extraction": {
+      "file": "entity_extraction.template",
+      "description": "Extract entity information from user queries",
+      "required_variables": ["user_query"],
+      "optional_variables": [],
+      "timeout": 30,
+      "max_tokens": 1000
+    },
+    "relevance_ranking": {
+      "file": "relevance_ranking.template",
+      "description": "Perform relevance ranking on product lists",
+      "required_variables": ["user_query", "extracted_entities", "product_list"],
+      "optional_variables": [],
+      "timeout": 60,
+      "max_tokens": 2000
+    }
+  },
+  "default_settings": {
+    "temperature": 0.1,
+    "max_retries": 3,
+    "retry_delay": [2, 3, 5]
+  }
+}
